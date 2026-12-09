@@ -1,0 +1,4 @@
+services:
+  clockbar:
+    build: .
+    stdin_open: true

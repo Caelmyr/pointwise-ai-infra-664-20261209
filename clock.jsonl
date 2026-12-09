@@ -1,0 +1,16 @@
+{"op":"calibrate","id":"early","codes":[10,12],"anchors":[[1,10,10],[2,20,24],[3,30,36],[4,48,48]],"probe":1}
+{"op":"read","id":"early"}
+{"op":"project","id":"early","tick":1}
+{"op":"project","id":"early","tick":4}
+{"op":"calibrate","id":"late","codes":[10,12],"anchors":[[1,10,10],[2,20,24],[3,30,36],[4,48,48]],"probe":4}
+{"op":"read","id":"late"}
+{"op":"project","id":"late","tick":1}
+{"op":"project","id":"late","tick":4}
+{"op":"calibrate","id":"wide","codes":[10,12],"anchors":[[1,10,10],[2,20,24],[3,30,36],[4,40,48]],"probe":4}
+{"op":"read","id":"wide"}
+{"op":"project","id":"wide","tick":1}
+{"op":"project","id":"wide","tick":4}
+{"op":"calibrate","id":"boundary","codes":[1,1],"anchors":[[9007199254740992,9007199254740993,9007199254740993],[9007199254740994,9007199254740994,9007199254740994]]}
+{"op":"read","id":"boundary"}
+{"op":"project","id":"boundary","tick":9007199254740992}
+{"op":"project","id":"boundary","tick":9007199254740994}
