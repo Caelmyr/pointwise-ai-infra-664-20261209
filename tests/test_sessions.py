@@ -52,6 +52,41 @@ class TestCalibrationSessions(unittest.TestCase):
         self.assertEqual(first[1]['trace'],[[1,None],[2,14],[3,21],[5,35],[6,None]])
         self.assertEqual(first[2]['segments'][0]['stop_index'],4)
 
+    def test_published_range_comes_from_the_accepted_references_only(self):
+        # Every code in 9..11 supports tick 2, but only code 10 supports
+        # tick 4 and only code 9 supports tick 1.  A probe at tick 2 keeps
+        # code 10 even though code 9 sees an extra anchor.
+        anchors = [[1,9,9],[2,20,20],[4,40,40]]
+        frames = exchange({'op':'calibrate','id':'run','codes':[9,11],'anchors':anchors,'probe':2},
+                          {'op':'read','id':'run'},
+                          {'op':'project','id':'run','tick':1},
+                          {'op':'project','id':'run','tick':2},
+                          {'op':'project','id':'run','tick':4},
+                          {'op':'export','id':'run'})
+        self.assertEqual(frames[1]['code'],10)
+        self.assertEqual(frames[1]['certified'],[2,4])
+        self.assertEqual(frames[2]['time'],None)
+        self.assertEqual(frames[3]['time'],20)
+        self.assertEqual(frames[4]['time'],40)
+        restored = exchange({'op':'restore','id':'again','checkpoint':frames[5]['checkpoint']},
+                            {'op':'read','id':'again'},
+                            {'op':'project','id':'again','tick':1},
+                            {'op':'project_trace','id':'again','ticks':[1,2,4,5]})
+        self.assertEqual(restored[1]['certified'],frames[1]['certified'])
+        self.assertEqual(restored[2],{'id':'again','tick':1,'time':None})
+        self.assertEqual(restored[3]['trace'],[[1,None],[2,20],[4,40],[5,None]])
+        self.assertEqual(restored[3]['projected'],2)
+
+    def test_a_single_supported_reference_exposes_only_its_own_tick(self):
+        frames = exchange({'op':'calibrate','id':'solo','codes':[4,6],'anchors':[[7,35,35]]},
+                          {'op':'read','id':'solo'},
+                          {'op':'project_trace','id':'solo','ticks':[6,7,8]},
+                          {'op':'trace_summary','id':'solo','ticks':[6,7,8]})
+        self.assertEqual(frames[1],{'id':'solo','code':5,'anchors':1,'certified':[7,7]})
+        self.assertEqual(frames[2]['trace'],[[6,None],[7,35],[8,None]])
+        self.assertEqual(frames[3]['segments'],
+                         [{'first_index':1,'stop_index':2,'first_time':35,'last_time':35}])
+
     def test_catalog_order_repeats_independent_and_cached_sources(self):
         count = 28
         seed = 949

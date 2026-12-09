@@ -14,6 +14,14 @@ class TestCertificate(unittest.TestCase):
         self.assertEqual(cert.report(),{'code':8,'anchors':3,'certified':[6,8]})
         self.assertEqual(cert.offered, Span(2,8))
 
+    def test_projection_uses_the_actual_support_not_the_input_span(self):
+        cert = Certificate(10,3,Span(1,3),Span(1,4))
+        self.assertEqual(cert.project(4).to_wire(),{'tick':4,'time':None})
+        self.assertEqual(cert.report()['certified'],cert.certified.to_wire())
+        restored = Certificate(10,3,Span(1,3),Span(1,4))
+        self.assertEqual(restored.project(4).time,None)
+        self.assertEqual(Certificate(10,0,None,Span(1,4)).project(2).time,None)
+
     def test_certified_endpoints_project_inclusive(self):
         cert = Certificate(9,2,Span(10,30),Span(10,30))
         for tick,time in ((9,None),(10,90),(20,180),(30,270),(31,None)):

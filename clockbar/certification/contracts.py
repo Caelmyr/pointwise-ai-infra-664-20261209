@@ -48,6 +48,6 @@ class Certificate:
                 'certified':self.certified.to_wire() if self.certified else None}
 
     def project(self, tick):
-        if self.offered is None or not self.offered.contains(tick) or tick > MAX_TIME // self.code:
+        if self.certified is None or not self.certified.contains(tick) or tick > MAX_TIME // self.code:
             return TimeProposal(tick,None)
         return TimeProposal(tick,tick * self.code)

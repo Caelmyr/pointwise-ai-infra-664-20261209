@@ -6,7 +6,7 @@ Each instrument run provides its own known reference intervals and selects one c
 
 | Module | Responsibility | Public contract | Core | Tests |
 | --- | --- | --- | --- | --- |
-| M1 Clock | Reference bounds, catalog ownership, native candidate evaluation, and observed support | CalibrationRequest, ClockFit, AnchorCatalog | `clockbar/clock/contracts.py` `clockbar/clock/kernel.c` `clockbar/clock/fit.py` `clockbar/clock/catalog.py` | `tests/test_clock.py` |
+| M1 Clock | Reference bounds, catalog ownership, exact native candidate evaluation, probe-aware tie breaking, and observed support | CalibrationRequest, ClockFit, AnchorCatalog | `clockbar/clock/contracts.py` `clockbar/clock/kernel.c` `clockbar/clock/fit.py` `clockbar/clock/catalog.py` | `tests/test_clock.py` |
 | M2 Certification | Physical projection for a certified instrument run | Span, Certificate, TraceTicks | `clockbar/certification/contracts.py` `clockbar/certification/batch.py` | `tests/test_certificate.py` |
 | M3 Book | Archive ownership, portable checkpoint and readback consistency audit | ClockBook, Checkpoint, Transcript | `clockbar/book/repository.py` `clockbar/book/checkpoint.py` `clockbar/book/audit.py` | `tests/test_book.py` |
 | M4 Wire | Bounded decoding, stateful request dispatch, and composed client entry | ClockClient, Workbench | `clockbar/wire/contracts.py` `clockbar/wire/service.py` `clockbar/wire/client.py` | `tests/test_wire.py` |

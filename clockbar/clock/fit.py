@@ -18,8 +18,7 @@ class Fit:
 
 
 def accepts(anchor, code):
-    projected = float(anchor.tick) * code
-    return float(anchor.lower) <= projected <= float(anchor.upper)
+    return anchor.lower <= anchor.tick * code <= anchor.upper
 
 
 class ClockFit:
@@ -28,7 +27,7 @@ class ClockFit:
         native = ct.CDLL(str(destination.resolve()))
         self.choose = native.clock_choose
         self.choose.argtypes = (ct.POINTER(NativeAnchor),ct.c_size_t,ct.c_uint32,ct.c_uint32,
-                                ct.POINTER(ct.c_uint32))
+                                ct.c_uint64,ct.POINTER(ct.c_uint32))
         self.choose.restype = ct.c_int
 
     def fit(self, request: CalibrationRequest):
@@ -36,7 +35,8 @@ class ClockFit:
         for index,anchor in enumerate(request.anchors):
             raw[index] = NativeAnchor(anchor.tick,anchor.lower,anchor.upper)
         winner = ct.c_uint32()
-        count = self.choose(raw,len(raw),request.codes.first,request.codes.last,ct.byref(winner))
+        count = self.choose(raw,len(raw),request.codes.first,request.codes.last,
+                            request.probe or 0,ct.byref(winner))
         if count < 0:
             raise MemoryError('calibration kernel allocation failed')
         code = winner.value

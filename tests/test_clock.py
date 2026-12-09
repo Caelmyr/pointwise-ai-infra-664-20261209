@@ -29,6 +29,36 @@ class TestClock(unittest.TestCase):
         self.assertCountEqual(straight.observed, reverse.observed)
         self.assertEqual(reverse.source[0].tick,7)
 
+    def test_tick_times_code_is_exact_at_the_float_rounding_edge(self):
+        # 9007199254740993 = 2^53 + 1 is not representable as a double.  The
+        # exact product lies just above the allowed interval, while both
+        # products round to 2^53 in floating point.
+        points = [[9007199254740993,9007199254740992,9007199254740992]]
+        result = self.fit.fit(request(codes=(1,1),anchors=points))
+        self.assertEqual(result.code,1)
+        self.assertEqual(result.observed,())
+        exact = [[9007199254740993,9007199254740993,9007199254740993]]
+        supported = self.fit.fit(request(codes=(1,1),anchors=exact))
+        self.assertEqual(supported.observed,(Anchor(9007199254740993,9007199254740993,9007199254740993),))
+
+    def test_tied_support_keeps_the_calibration_usable_for_the_probe(self):
+        # Ticks 1 and 2 each make one code special: codes 2..4 support tick 1
+        # (product 2..4) and code 5 supports tick 2 (product 10).  All five
+        # codes support exactly one reference, so only the probe can decide.
+        evidence = [[1,1,4],[2,9,10]]
+        for probe,code in ((None,2),(1,2),(2,5),(3,2),(9,2)):
+            with self.subTest(probe=probe):
+                result = self.fit.fit(request(codes=(2,5),anchors=evidence,probe=probe))
+                self.assertEqual(result.code,code)
+                self.assertEqual(len(result.observed),1)
+        preferred = self.fit.fit(request(codes=(2,5),anchors=evidence,probe=2))
+        self.assertEqual(preferred.observed,(Anchor(2,9,10),))
+
+    def test_tied_support_without_probe_keeps_the_first_code(self):
+        empty = self.fit.fit(request(codes=(4,6),anchors=[[1,7,9]]))
+        self.assertEqual(empty.code,4)
+        self.assertEqual(empty.observed,())
+
     def test_empty_and_incompatible_evidence_can_be_read(self):
         empty = self.fit.fit(request(anchors=[]))
         self.assertEqual((empty.code,empty.observed,empty.source),(9,(),()))
